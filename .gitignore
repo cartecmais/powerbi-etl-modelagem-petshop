@@ -1,0 +1,33 @@
+# Power BI Project (.pbip) - artefatos locais e de sessao (contem securityBindingsSignature e cache)
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+*.pbix.tmp
+*.pbit.tmp
+
+# Arquivos compactados e backups locais (evita vazar .pbi/localSettings.json e cache.abf via zip)
+*.zip
+
+# Arquivos temporarios do Office e do sistema operacional
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Segredos e credenciais (protecao preventiva)
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.secret
+
+# Ambiente Python e editor (protecao para a proxima fase de EDA/Parquet)
+.venv/
+venv/
+.vscode/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

@@ -1,0 +1,120 @@
+expression bronze_base =
+		let
+		  Origem = Csv.Document(File.Contents(local_arquivo & "vendas_linha_petshop_2020_2024.csv"), [Delimiter = ";", Columns = 14, Encoding = 28605]),
+		  #"Cabeçalhos promovidos" = Table.PromoteHeaders(Origem, [PromoteAllScalars = true]),
+		  #"Colunas reordenadas" = Table.ReorderColumns(#"Cabeçalhos promovidos", {"cod_pedido", "data", "produto", "valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao", "categoriaprod", "regiao_pais", "centro_distribuicao", "responsavelpedido", "estado", "formapagto"}),
+		  #"Valor substituído" = Table.ReplaceValue(#"Colunas reordenadas", "R$", "", Replacer.ReplaceText, {"valor", "valor_total_bruto", "lucro_liquido", "valor_comissao"}),
+		  #"Valor substituído 1" = Table.ReplaceValue(#"Valor substituído", " ", "", Replacer.ReplaceText, {"valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao"}),
+		  #"Valor substituído 2" = Table.ReplaceValue(#"Valor substituído 1", ".", "", Replacer.ReplaceText, {"valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao"}),
+		  #"Valor substituído 3" = Table.ReplaceValue(#"Valor substituído 2", "  ", " ", Replacer.ReplaceText, {"produto", "estado"}),
+		  #"Valor substituído 4" = Table.ReplaceValue(#"Valor substituído 3", "Centro Oeste", "Centro-Oeste", Replacer.ReplaceValue, {"regiao_pais"}),
+		  #"Texto cortado" = Table.TransformColumns(#"Valor substituído 4", {{"produto", Text.Trim, type text}}),
+		  #"Tipo de coluna alterado" = Table.TransformColumnTypes(#"Texto cortado", {{"cod_pedido", type text}, {"data", type date}, {"valor", Currency.Type}, {"quantidade", Int64.Type}, {"valor_total_bruto", Currency.Type}, {"lucro_liquido", Currency.Type}, {"valor_comissao", Currency.Type}}, "pt-BR")
+		in
+		  #"Tipo de coluna alterado"
+	lineageTag: c6060b7c-eabf-4ea5-b2ca-169f6984f692
+
+	annotation PBI_ResultType = Table
+
+expression bronze_sem_erros =
+		let
+		  Origem = bronze_base,
+		  #"Erros removidos" = Table.RemoveRowsWithErrors(Origem, {"data", "valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao"})
+		in
+		  #"Erros removidos"
+	lineageTag: c810542c-dcd2-4bc6-8ce1-7be2db192e4b
+
+	annotation PBI_ResultType = Table
+
+expression silver =
+		let
+		  Origem = bronze_sem_erros,
+		  #"Índice adicionado" = Table.AddIndexColumn(Origem, "Índice", 1, 1, Int64.Type),
+		  #"Ano inserido" = Table.AddColumn(#"Índice adicionado", "Ano", each Date.Year([data]), Int64.Type),
+		  #"Quantidade recuperada" = Table.AddColumn(
+		    #"Ano inserido",
+		    "quantidade_tratada",
+		    each if [quantidade] = null
+		       and [valor] <> null and [valor] > 0
+		       and [valor_total_bruto] <> null and [valor_total_bruto] > 0
+		    then Int64.From(Number.Round([valor_total_bruto] / [valor], 0))
+		    else [quantidade],
+		    Int64.Type
+		  ),
+		  #"Coluna quantidade removida" = Table.RemoveColumns(#"Quantidade recuperada", {"quantidade"}),
+		  #"Quantidade renomeada" = Table.RenameColumns(#"Coluna quantidade removida", {{"quantidade_tratada", "quantidade"}}),
+		  #"Agrupado por Produto e Ano" = Table.Group(
+		    #"Quantidade renomeada",
+		    {"produto", "Ano"},
+		    {
+		      {
+		        "Mediana_Prod_Ano",
+		        (t) => List.Median(List.Select(t[valor], (v) => v <> null and v > 0)),
+		        Currency.Type
+		      },
+		      {
+		        "Dados",
+		        each _,
+		        Value.Type(#"Quantidade renomeada")
+		      }
+		    }
+		  ),
+		  #"Dados expandidos" = Table.ExpandTableColumn(
+		    #"Agrupado por Produto e Ano",
+		    "Dados",
+		    {"Índice", "cod_pedido", "data", "valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao", "categoriaprod", "regiao_pais", "centro_distribuicao", "responsavelpedido", "estado", "formapagto"}
+		  ),
+		  #"Status Qualidade adicionado" = Table.AddColumn(
+		    #"Dados expandidos",
+		    "Status_Qualidade",
+		    each let
+		      calc = if [valor] <> null and [quantidade] <> null then [valor] * [quantidade] else null,
+		      tol = if [quantidade] = null then 0
+		            else if [Ano] = 2022 or [Ano] = 2024 then (0.5 * Number.Abs([quantidade]) + 0.55)
+		            else 0.05
+		    in
+		      if [valor] = null or [valor] <= 0 then "Erro_Valor_Invalido"
+		      else if [Mediana_Prod_Ano] <> null and ([valor] < 0.4 * [Mediana_Prod_Ano] or [valor] > 2.5 * [Mediana_Prod_Ano]) then "Erro_Valor_Outlier"
+		      else if [quantidade] = null or [quantidade] <= 0 then "Erro_Qtd_Invalida"
+		      else if [quantidade] > 200 then "Erro_Qtd_Outlier"
+		      else if [valor_total_bruto] = null or [valor_total_bruto] <= 0 then "Erro_Bruto_Invalido"
+		      else if Number.Abs([valor_total_bruto] - calc) > tol then "Erro_Bruto_Divergente"
+		      else if [valor_comissao] = null or [valor_comissao] <= 0 or [lucro_liquido] = null or [lucro_liquido] <= 0 then "Erro_Comissao_Lucro"
+		      else if ([lucro_liquido] + [valor_comissao]) >= [valor_total_bruto] then "Erro_Margem_Inconsistente"
+		      else "OK",
+		    type text
+		  ),
+		  #"Perfil Pedido adicionado" = Table.AddColumn(
+		    #"Status Qualidade adicionado",
+		    "Perfil_Pedido",
+		    each if [quantidade] = null or [quantidade] <= 0 then "Invalido"
+		         else if [quantidade] <= 10 then "Varejo"
+		         else "Alto Volume / Atacado",
+		    type text
+		  )
+		in
+		  #"Perfil Pedido adicionado"
+	lineageTag: 8c7a5628-bbdf-4d08-9188-660c64b38211
+
+	annotation PBI_ResultType = Table
+
+/// Endereço da pasta raiz do diretório onde estão contidos todos os arquivos de usados.
+expression local_arquivo =
+		let
+		    Fonte = "C:\caminho\para\dados\" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+		in
+		    Fonte
+	lineageTag: d8df3ab6-0756-4536-84ae-c544bb0d2d7a
+
+	annotation PBI_ResultType = Text
+
+expression bronze_erros =
+		let
+		  Origem = bronze_base,
+		  #"Erros mantidos" = Table.SelectRowsWithErrors(Origem, {"quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao"})
+		in
+		  #"Erros mantidos"
+	lineageTag: 2054de7e-060c-478b-8e27-35d1dbcb223b
+
+	annotation PBI_ResultType = Table
+

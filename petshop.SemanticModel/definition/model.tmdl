@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	maxParallelismPerRefresh: 1
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["local_arquivo","bronze_base","bronze_erros","bronze_sem_erros","silver","Auditoria_Anomalias","Fato_Vendas","_Medidas"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Dim_Estado
+ref table Auditoria_Anomalias
+ref table Dim_Calendario
+ref table Dim_Produto
+ref table _Medidas
+ref table Fato_Vendas
+
+ref cultureInfo pt-BR
+

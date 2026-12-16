@@ -1,0 +1,31 @@
+table Dim_Produto
+	lineageTag: 0b91b922-4dc6-47a5-a678-b94d96d22ca7
+
+	column Produto
+		lineageTag: 2850f250-623f-4212-a9fc-f968bd013936
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Fato_Vendas[Produto]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Categoria Produto'
+		lineageTag: 91d5710f-3c1d-46e0-a830-78d908112496
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Fato_Vendas[Categoria Produto]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Produto = calculated
+		mode: import
+		source =
+				
+				SUMMARIZE (
+				    Fato_Vendas,
+				    Fato_Vendas[Produto],
+				    Fato_Vendas[Categoria Produto]
+				)
+
+	annotation PBI_Id = 61321f35c8e547e48cd118c53930ed26
+

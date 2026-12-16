@@ -1,0 +1,105 @@
+table Dim_Calendario
+	lineageTag: 6e2c478f-4ed2-4bb8-9db5-f692a75ae6cf
+	dataCategory: Time
+
+	column Data
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: b65e8217-2d79-40d6-90b9-e462cb5d66ad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Ano
+		formatString: 0
+		lineageTag: 65c68d29-07dc-4568-948f-5382603439b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = User
+
+	column Trimestre
+		lineageTag: 0ba27950-8f46-415f-8b8b-ea3ce1eee30d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês Num'
+		isHidden
+		formatString: 0
+		lineageTag: 720e2396-cef2-4a64-99aa-b72eb4e91c38
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês Num]
+
+		annotation SummarizationSetBy = User
+
+	column 'Mês Nome'
+		lineageTag: e20d2eaa-67c9-445d-bb37-6ba0bef37bff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês Nome]
+		sortByColumn: 'Mês Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano-Mês
+		lineageTag: 4f7a2eaa-e050-4f75-8458-4e17c75c0776
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano-Mês]
+		sortByColumn: 'Ano-Mês Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano-Mês Num'
+		isHidden
+		formatString: 0
+		lineageTag: cde6f2e0-41f3-4a5d-b27c-40611f7f13fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano-Mês Num]
+
+		annotation SummarizationSetBy = User
+
+	column 'Mês Fechado'
+		lineageTag: 71d16030-475f-470c-809a-5825cd5c5ce3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês Fechado]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Calendario = calculated
+		mode: import
+		source =
+				
+				VAR UltimaDataVenda = MAX ( Fato_Vendas[Data] )
+				VAR BaseDatas =
+				    SELECTCOLUMNS (
+				        CALENDAR ( DATE ( 2020, 1, 1 ), DATE ( 2024, 12, 31 ) ),
+				        "Data", [Date]
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        BaseDatas,
+				        "Ano", YEAR ( [Data] ),
+				        "Trimestre", "T" & QUARTER ( [Data] ),
+				        "Mês Num", MONTH ( [Data] ),
+				        "Mês Nome", FORMAT ( [Data], "mmmm", "pt-BR" ),
+				        "Ano-Mês", FORMAT ( [Data], "mmm/yyyy", "pt-BR" ),
+				        "Ano-Mês Num", YEAR ( [Data] ) * 100 + MONTH ( [Data] ),
+				        "Mês Fechado", IF ( EOMONTH ( [Data], 0 ) <= UltimaDataVenda, "Sim", "Não" )
+				    )
+
+	annotation PBI_Id = 4789efa63947459fbe7dc2dc75c93c2c
+

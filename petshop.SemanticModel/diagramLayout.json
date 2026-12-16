@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 7.0000000000009095,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 324.96935491312479,
+            "y": 376.45846936046485
+          },
+          "nodeIndex": "Fato_Vendas",
+          "nodeLineageTag": "8063653d-8af6-420c-bb6c-e892c68b485f",
+          "size": {
+            "height": 492,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 643,
+            "y": 418.375
+          },
+          "nodeIndex": "Dim_Calendario",
+          "nodeLineageTag": "6e2c478f-4ed2-4bb8-9db5-f692a75ae6cf",
+          "size": {
+            "height": 280,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 413.6875
+          },
+          "nodeIndex": "Dim_Produto",
+          "nodeLineageTag": "0b91b922-4dc6-47a5-a678-b94d96d22ca7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 645,
+            "y": 130
+          },
+          "nodeIndex": "Dim_Estado",
+          "nodeLineageTag": "2ddf755e-2e0f-44eb-b521-2ff88eacd916",
+          "size": {
+            "height": 232,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 921,
+            "y": 257.1875
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "3aeebade-8cf6-4e26-9b79-c3d72af19655",
+          "size": {
+            "height": 359,
+            "width": 238
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 316.394153179297,
+            "y": 0
+          },
+          "nodeIndex": "Auditoria_Anomalias",
+          "nodeLineageTag": "04a39651-4f9b-4b1f-90a0-d4ab6afbb816",
+          "size": {
+            "height": 340,
+            "width": 234
+          },
+          "zIndex": 5
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100.00000000000007,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

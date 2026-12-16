@@ -1,0 +1,24 @@
+relationship 9d65941f-7cb1-4d87-4e17-6691e81a8242
+	fromColumn: Fato_Vendas.Data
+	toColumn: Dim_Calendario.Data
+
+relationship 1bdd5b88-acde-4fab-928a-9081a1af671e
+	fromColumn: Fato_Vendas.Produto
+	toColumn: Dim_Produto.Produto
+
+relationship bc814563-3dea-a872-dd43-8539eec50f95
+	fromColumn: Auditoria_Anomalias.Data
+	toColumn: Dim_Calendario.Data
+
+relationship 3fa10062-7c85-d4d0-68ca-44c4801c557b
+	fromColumn: Auditoria_Anomalias.Produto
+	toColumn: Dim_Produto.Produto
+
+relationship 1885553a-6b15-b109-8518-7fff4322922a
+	fromColumn: Fato_Vendas.'Estado Comprador'
+	toColumn: Dim_Estado.'Estado Comprador'
+
+relationship b4797c84-4c1c-3b0b-f6d2-dbc408dd952a
+	fromColumn: Auditoria_Anomalias.'Estado Comprador'
+	toColumn: Dim_Estado.'Estado Comprador'
+

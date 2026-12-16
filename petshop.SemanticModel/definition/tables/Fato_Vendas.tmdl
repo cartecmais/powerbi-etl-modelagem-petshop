@@ -1,0 +1,186 @@
+table Fato_Vendas
+	lineageTag: 8063653d-8af6-420c-bb6c-e892c68b485f
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: afd4b89a-9a28-47f7-91b8-7bb21b2fe3bb
+		summarizeBy: none
+		sourceColumn: Data
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Produto
+		dataType: string
+		isHidden
+		lineageTag: 72f40bb2-1a2f-4135-a96f-ec6394845e4e
+		summarizeBy: none
+		sourceColumn: Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Unitário'
+		dataType: decimal
+		isHidden
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 389773ea-2c74-47be-9bbe-112a010e4e80
+		summarizeBy: sum
+		sourceColumn: Valor Unitário
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column Quantidade
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7595d95d-0781-43ab-a94b-9b07857ab018
+		summarizeBy: sum
+		sourceColumn: Quantidade
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Total Bruto'
+		dataType: decimal
+		isHidden
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 4db05255-7252-4d61-a980-2eeec75c0f3b
+		summarizeBy: sum
+		sourceColumn: Valor Total Bruto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Lucro Líquido'
+		dataType: decimal
+		isHidden
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 12e2f5e8-c59b-422b-9d46-a1b3c539dc29
+		summarizeBy: sum
+		sourceColumn: Lucro Líquido
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Valor Comissão'
+		dataType: decimal
+		isHidden
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: e88d3c8c-5c0a-4187-91e2-1e5b4991a43f
+		summarizeBy: sum
+		sourceColumn: Valor Comissão
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Categoria Produto'
+		dataType: string
+		isHidden
+		lineageTag: 90f9f15e-c99c-42c4-beb6-266fe424ba16
+		summarizeBy: none
+		sourceColumn: Categoria Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Região PDV'
+		dataType: string
+		lineageTag: e43e857b-e6a1-4913-8029-4783534f7ada
+		summarizeBy: none
+		sourceColumn: Região PDV
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Centro Distribuição'
+		dataType: string
+		lineageTag: 6edb27b3-af5e-4e4c-a0eb-44ae24b3b9a9
+		summarizeBy: none
+		sourceColumn: Centro Distribuição
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Responsável Pedido'
+		dataType: string
+		lineageTag: 61c6dd6d-46d4-4523-b3c8-152c44f81fed
+		summarizeBy: none
+		sourceColumn: Responsável Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado Comprador'
+		dataType: string
+		isHidden
+		lineageTag: d43c79a7-2fac-4090-bb80-5733993211ce
+		summarizeBy: none
+		sourceColumn: Estado Comprador
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forma Pagamento'
+		dataType: string
+		lineageTag: adcc3847-a440-4a39-a6a0-f5577f06a04e
+		summarizeBy: none
+		sourceColumn: Forma Pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Perfil Pedido'
+		dataType: string
+		lineageTag: f0459c66-8bf4-4086-91ce-a237e46e5786
+		summarizeBy: none
+		sourceColumn: Perfil Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Vendas = m
+		mode: import
+		source =
+				let
+				  Origem = silver,
+				  #"Linhas filtradas" = Table.SelectRows(Origem, each ([Status_Qualidade] = "OK")),
+				  #"Escolher colunas" = Table.SelectColumns(#"Linhas filtradas", {"data", "produto", "valor", "quantidade", "valor_total_bruto", "lucro_liquido", "valor_comissao", "categoriaprod", "regiao_pais", "centro_distribuicao", "responsavelpedido", "estado", "formapagto", "Perfil_Pedido"}),
+				  #"Colunas renomeadas" = Table.RenameColumns(#"Escolher colunas", {
+				    {"data", "Data"},
+				    {"produto", "Produto"},
+				    {"valor", "Valor Unitário"},
+				    {"quantidade", "Quantidade"},
+				    {"valor_total_bruto", "Valor Total Bruto"},
+				    {"lucro_liquido", "Lucro Líquido"},
+				    {"valor_comissao", "Valor Comissão"},
+				    {"categoriaprod", "Categoria Produto"},
+				    {"regiao_pais", "Região PDV"},
+				    {"centro_distribuicao", "Centro Distribuição"},
+				    {"responsavelpedido", "Responsável Pedido"},
+				    {"estado", "Estado Comprador"},
+				    {"formapagto", "Forma Pagamento"},
+				    {"Perfil_Pedido", "Perfil Pedido"}
+				  })
+				in
+				  #"Colunas renomeadas"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,111 @@
+table _Medidas
+	lineageTag: 3aeebade-8cf6-4e26-9b79-c3d72af19655
+
+	measure 'Lucro Líquido' = SUM ( Fato_Vendas[Lucro Líquido] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 5ee7f1de-808b-4bce-b801-a140fa918640
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Comissão Total' = SUM ( Fato_Vendas[Valor Comissão] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 81b8e372-1f86-4df9-a4a1-042dbd29e3ea
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Margem Líquida %' = DIVIDE ( [Lucro Líquido], [Faturamento Bruto] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 57b38cc9-9d49-460a-97e1-9bd7c74a2d3a
+
+	measure 'Qtd Unidades' = SUM ( Fato_Vendas[Quantidade] )
+		formatString: #,0
+		lineageTag: 9348233e-8689-4fc1-bfea-1d80b9dee189
+
+	measure 'Qtd Transações' = COUNTROWS ( Fato_Vendas )
+		formatString: #,0
+		lineageTag: d5ad5e7d-9ab2-40e0-a09d-575eb524ed3d
+
+	measure 'Ticket Médio' = DIVIDE ( [Faturamento Bruto], [Qtd Transações] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 85ed24ab-3974-413d-8610-6bd6b18ef717
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Bruto' = SUM ( Fato_Vendas[Valor Total Bruto] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 9d7edd1b-c5a6-4910-be8a-73b1093fcde4
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Ano Anterior' =
+			
+			CALCULATE (
+			    [Faturamento Bruto],
+			    SAMEPERIODLASTYEAR ( Dim_Calendario[Data] )
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 1a4dd36b-c136-4844-b684-fe563c9115b2
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Variação Faturamento YoY %' =
+			
+			VAR FatAtual = [Faturamento Bruto]
+			VAR FatAnterior = [Faturamento Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( FatAtual ) && NOT ISBLANK ( FatAnterior ),
+			        DIVIDE ( FatAtual - FatAnterior, FatAnterior )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ab6f38c0-6e86-4de3-baf6-6362a39b0dbd
+
+	measure 'Faturamento YTD' =
+			
+			IF (
+			    NOT ISBLANK ( [Faturamento Bruto] ),
+			    TOTALYTD ( [Faturamento Bruto], Dim_Calendario[Data] )
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: a6254ae2-fec3-4197-a10e-d0a63338456b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Região Comprador' =
+			
+			VAR RegiaoAtual = VALUES ( Dim_Estado[Região Comprador] )
+			RETURN
+			    CALCULATE (
+			        [Faturamento Bruto],
+			        REMOVEFILTERS ( Dim_Estado ),
+			        RegiaoAtual
+			    )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 76e0cabd-da43-4823-9403-8b3a02afda27
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Estado Selecionado' =
+			
+			IF (
+			    HASONEVALUE ( Dim_Estado[Estado Comprador] ),
+			    SELECTEDVALUE ( Dim_Estado[Estado Comprador] ),
+			    IF (
+			        ISFILTERED ( Dim_Estado[Estado Comprador] ),
+			        "Múltiplos Estados",
+			        "Brasil"
+			    )
+			)
+		lineageTag: e4f581b5-9443-4e74-9d8c-89c1052e95f9
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				  Origem = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Colunas Removidas" = Table.RemoveColumns(Origem,{"Coluna 1"})
+				in
+				  #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,206 @@
+table Auditoria_Anomalias
+	lineageTag: 04a39651-4f9b-4b1f-90a0-d4ab6afbb816
+
+	column 'ID Linha'
+		dataType: int64
+		formatString: 0
+		lineageTag: d5b3a359-d770-4008-a793-ba1d6bc46cb5
+		summarizeBy: none
+		sourceColumn: ID Linha
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Código Pedido'
+		dataType: string
+		lineageTag: c838a2e4-7574-4895-a2a3-0275e61f9d07
+		summarizeBy: none
+		sourceColumn: Código Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: bae83b14-04c9-47e9-a3fb-bc934cadbebf
+		summarizeBy: none
+		sourceColumn: Data
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Produto
+		dataType: string
+		isHidden
+		lineageTag: fd85a914-f810-46cf-97cf-3cb4aefaa066
+		summarizeBy: none
+		sourceColumn: Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Unitário'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 7eb0ed7c-67f3-45e7-a699-6c5a1a262548
+		summarizeBy: none
+		sourceColumn: Valor Unitário
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Mediana Produto Ano'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: b00d94c3-8412-4e67-8825-3f5bb4811c6a
+		summarizeBy: none
+		sourceColumn: Mediana Produto Ano
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column Quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 453ce98c-c2e0-433f-989e-21d234dfbcca
+		summarizeBy: sum
+		sourceColumn: Quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Total Bruto'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: d70bca36-6483-4425-ba1f-bf26e88c760c
+		summarizeBy: sum
+		sourceColumn: Valor Total Bruto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Lucro Líquido'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 0f878c71-71db-4e8f-ae52-cb47f203b87d
+		summarizeBy: sum
+		sourceColumn: Lucro Líquido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Valor Comissão'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 9930a5c5-81ee-4b46-a6c9-0a3f5e59a146
+		summarizeBy: sum
+		sourceColumn: Valor Comissão
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Região PDV'
+		dataType: string
+		lineageTag: 09b44ad6-25b7-4343-8f1e-826807ca3d86
+		summarizeBy: none
+		sourceColumn: Região PDV
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Centro Distribuição'
+		dataType: string
+		lineageTag: 91408647-0ee1-40fb-b554-40f6b2cabb2b
+		summarizeBy: none
+		sourceColumn: Centro Distribuição
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Responsável Pedido'
+		dataType: string
+		lineageTag: 9b91b71f-83dc-46eb-bd8f-2970dbfa2d14
+		summarizeBy: none
+		sourceColumn: Responsável Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado Comprador'
+		dataType: string
+		isHidden
+		lineageTag: e8db42b1-8f68-415d-86d9-f6c2ba738189
+		summarizeBy: none
+		sourceColumn: Estado Comprador
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forma Pagamento'
+		dataType: string
+		lineageTag: d52cb57f-a68b-4cdd-b7e4-1ed1e136df5b
+		summarizeBy: none
+		sourceColumn: Forma Pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Status Qualidade'
+		dataType: string
+		lineageTag: 18c17244-e9ac-4313-8ee6-99b1f90347f8
+		summarizeBy: none
+		sourceColumn: Status Qualidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Perfil Pedido'
+		dataType: string
+		lineageTag: 0b29940e-17c2-47cd-88f0-765bec427c96
+		summarizeBy: none
+		sourceColumn: Perfil Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Auditoria_Anomalias = m
+		mode: import
+		source =
+				let
+				  Origem = silver,
+				  #"Linhas filtradas" = Table.SelectRows(Origem, each ([Status_Qualidade] <> "OK")),
+				  #"Colunas renomeadas" = Table.RenameColumns(#"Linhas filtradas", {
+				    {"Índice", "ID Linha"},
+				    {"cod_pedido", "Código Pedido"},
+				    {"data", "Data"},
+				    {"produto", "Produto"},
+				    {"valor", "Valor Unitário"},
+				    {"Mediana_Prod_Ano", "Mediana Produto Ano"},
+				    {"quantidade", "Quantidade"},
+				    {"valor_total_bruto", "Valor Total Bruto"},
+				    {"lucro_liquido", "Lucro Líquido"},
+				    {"valor_comissao", "Valor Comissão"},
+				    {"categoriaprod", "Categoria Produto"},
+				    {"regiao_pais", "Região PDV"},
+				    {"centro_distribuicao", "Centro Distribuição"},
+				    {"responsavelpedido", "Responsável Pedido"},
+				    {"estado", "Estado Comprador"},
+				    {"formapagto", "Forma Pagamento"},
+				    {"Status_Qualidade", "Status Qualidade"},
+				    {"Perfil_Pedido", "Perfil Pedido"}
+				  }),
+				  #"Escolher colunas" = Table.SelectColumns(#"Colunas renomeadas", {"Produto", "Mediana Produto Ano", "ID Linha", "Código Pedido", "Data", "Valor Unitário", "Quantidade", "Valor Total Bruto", "Lucro Líquido", "Valor Comissão", "Região PDV", "Centro Distribuição", "Responsável Pedido", "Estado Comprador", "Forma Pagamento", "Status Qualidade", "Perfil Pedido"})
+				in
+				  #"Escolher colunas"
+
+	annotation PBI_ResultType = Table
+

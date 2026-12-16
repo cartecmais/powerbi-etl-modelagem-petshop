@@ -1,0 +1,114 @@
+table Dim_Estado
+	lineageTag: 2ddf755e-2e0f-44eb-b521-2ff88eacd916
+
+	column 'Estado Comprador'
+		lineageTag: c602523b-1a42-46c1-ac3c-03485ec3c582
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado Comprador]
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		lineageTag: 02e7a6e2-2a3a-4165-938f-0d39e7a75cd5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [UF]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Região Comprador'
+		lineageTag: 1de9cc37-f765-4d87-8463-009ab1fb0bbe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Região Comprador]
+
+		annotation SummarizationSetBy = Automatic
+
+	column País
+		lineageTag: af7cad11-3bf2-444e-a4f6-da5f4bcf2ec0
+		dataCategory: Country
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [País]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Local Mapa'
+		lineageTag: 3a9f2d3e-8cc6-4fc7-bd23-0333cee9a2d2
+		dataCategory: Place
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Local Mapa]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado Sem Acento'
+		lineageTag: 4cdbec1e-5f01-486a-900a-9deeca6b7172
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado Sem Acento]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Estado = calculated
+		mode: import
+		source =
+				
+				VAR BaseIBGE =
+				    DATATABLE (
+				        "Estado Comprador", STRING,
+				        "UF", STRING,
+				        "Região Comprador", STRING,
+				        {
+				            { "Acre", "AC", "Norte" },
+				            { "Alagoas", "AL", "Nordeste" },
+				            { "Amapá", "AP", "Norte" },
+				            { "Amazonas", "AM", "Norte" },
+				            { "Bahia", "BA", "Nordeste" },
+				            { "Ceará", "CE", "Nordeste" },
+				            { "Distrito Federal", "DF", "Centro-Oeste" },
+				            { "Espírito Santo", "ES", "Sudeste" },
+				            { "Goiás", "GO", "Centro-Oeste" },
+				            { "Maranhão", "MA", "Nordeste" },
+				            { "Mato Grosso", "MT", "Centro-Oeste" },
+				            { "Mato Grosso do Sul", "MS", "Centro-Oeste" },
+				            { "Minas Gerais", "MG", "Sudeste" },
+				            { "Pará", "PA", "Norte" },
+				            { "Paraíba", "PB", "Nordeste" },
+				            { "Paraná", "PR", "Sul" },
+				            { "Pernambuco", "PE", "Nordeste" },
+				            { "Piauí", "PI", "Nordeste" },
+				            { "Rio de Janeiro", "RJ", "Sudeste" },
+				            { "Rio Grande do Norte", "RN", "Nordeste" },
+				            { "Rio Grande do Sul", "RS", "Sul" },
+				            { "Rondônia", "RO", "Norte" },
+				            { "Roraima", "RR", "Norte" },
+				            { "Santa Catarina", "SC", "Sul" },
+				            { "São Paulo", "SP", "Sudeste" },
+				            { "Sergipe", "SE", "Nordeste" },
+				            { "Tocantins", "TO", "Norte" }
+				        }
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        BaseIBGE,
+				        "Estado Sem Acento",
+				            SUBSTITUTE (
+				                SUBSTITUTE (
+				                    SUBSTITUTE (
+				                        SUBSTITUTE ( [Estado Comprador], "á", "a" ),
+				                        "ã", "a"
+				                    ),
+				                    "í", "i"
+				                ),
+				                "ô", "o"
+				            ),
+				        "País", "Brasil",
+				        "Local Mapa", [Estado Comprador] & ", Brasil"
+				    )
+
+	annotation PBI_Id = 6ac0f8722ef64630992d017eeb460be4
+
